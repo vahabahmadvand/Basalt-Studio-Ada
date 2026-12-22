@@ -1,23 +1,23 @@
-# Basalt Studio
+# Basalt Studio Ada
 
-![Windows x64](https://img.shields.io/badge/Windows-x64-2266aa) ![NVIDIA Blackwell](https://img.shields.io/badge/NVIDIA-Blackwell-527700) ![Basalt 0.10.0](https://img.shields.io/badge/Basalt-0.10.0-006857) [![MIT](https://img.shields.io/badge/license-MIT-555555)](LICENSE)
+![Windows x64](https://img.shields.io/badge/Windows-x64-2266aa) ![NVIDIA Ada Lovelace](https://img.shields.io/badge/NVIDIA-Ada%20Lovelace%20(sm__89)-527700) ![Basalt-Ada 0.10.0-ada.2](https://img.shields.io/badge/Basalt--Ada-0.10.0--ada.2-006857) [![MIT](https://img.shields.io/badge/license-MIT-555555)](LICENSE)
 
-**Basalt Studio** is a Windows desktop app for running large language models on your own PC. You can install the engine, download a model and start chatting without using the command line.
+**Basalt Studio Ada** is a fork of [ProteusFR/Basalt-Studio](https://github.com/ProteusFR/Basalt-Studio) configured to use [KurrynDev13/Basalt-Ada](https://github.com/KurrynDev13/Basalt-Ada) so you can run local models on **NVIDIA Ada Lovelace (RTX 40-series)** GPUs on Windows without using the command line.
 
-**[Download for Windows · Installer, portable ZIP and checksums](https://github.com/ProteusFR/Basalt-Studio/releases/latest)** · [Installation guide](#install) · [Changelog](CHANGELOG.md)
+**[Fork releases](https://github.com/vahabahmadvand/Basalt-Studio-Ada/releases)** · [Installation guide](#install) · [Build and verification](#build-and-verification) · [Changelog](CHANGELOG.md)
 
 ## Before you download
 
-Tested so far on RTX 5090; reports from other compatible GPUs are welcome.
+This fork replaces the upstream Blackwell (`sm_120`) engine with the Ada Lovelace (`sm_89`) fork **Basalt-Ada**.
 
 | Requirement | What you need |
 | --- | --- |
 | Windows | Windows 10 version 1903 or later, or Windows 11, x64 |
-| GPU | NVIDIA Blackwell with compute capability 12.0, such as a desktop RTX 50 series |
+| GPU | NVIDIA Ada Lovelace with compute capability 8.9, such as an RTX 40-series card |
 | Driver | NVIDIA branch 580 or newer |
 | Disk space | 2 GiB for engine setup, plus at least 13.4 GiB for the smallest catalog model |
 
-RTX 30 and 40 series, AMD, Intel and CPU-only systems cannot run this engine. Check the model card for RAM and VRAM requirements.
+Check the model card for RAM and VRAM requirements. For RTX 50-series (Blackwell) GPUs, use upstream [ProteusFR/Basalt-Studio](https://github.com/ProteusFR/Basalt-Studio).
 
 ## Inside Studio
 
@@ -32,7 +32,7 @@ These screenshots use sample conversations and simulated hardware readings. Clic
 
 ## How it works
 
-[Basalt](https://github.com/jesdga95/basalt) is the inference engine that runs the models and generates replies. Studio uses Basalt 0.10.0, optimized for NVIDIA Blackwell GPUs. It supports quantized models, which use less memory, and can offload parts of supported models to system RAM when they don’t fit entirely in GPU memory.
+[Basalt-Ada](https://github.com/KurrynDev13/Basalt-Ada) (a fork of [Basalt](https://github.com/jesdga95/basalt)) is the inference engine that runs the models and generates replies. This fork uses Basalt-Ada `0.10.0-ada.2`, optimized for NVIDIA Ada Lovelace (`sm_89`) GPUs. It supports quantized models, which use less memory, and can offload parts of supported models to system RAM when they don’t fit entirely in GPU memory.
 
 Basalt Studio adapts the interface from [Strata](https://github.com/Niko1221/Strata). You can adjust context length and memory settings, track generation speed in tokens per second, and monitor GPU usage as you chat.
 
@@ -63,7 +63,7 @@ To keep different settings for each pack, adjust Context, KV cache, RAM guard an
 
 - **Downloads** — Confirm another download while one runs to queue it. Move a waiting item first or remove it. A pause or failure keeps the unfinished item at the front for retry. Closing Studio clears the waiting list. Partial files remain on disk.
 - **Idle unloading** — In Settings, set **Unload idle models** before starting the API. The default is Never. When the timer expires, Basalt releases the model and keeps the API available. The next request can take longer.
-- **Engine versions** — In Settings, stop the API and choose an engine. Basalt 0.10.0 is recommended. The optional 0.9.0 legacy build installs separately and may lack newer model support. Switch back by selecting the installed version.
+- **Engine versions** — In Settings, stop the API and choose an engine. Basalt-Ada `0.10.0-ada.2` is recommended. The optional `0.9.0-ada.2` legacy build installs separately and may lack newer model support. Switch back by selecting the installed version.
 - **Benchmark** — Load the Studio chat model and open Monitor. Run the fixed prompt with no other requests active. Compare results with the same model, engine and context. Each run requests up to 128 tokens at temperature zero. Overall speed includes prompt processing when decode timings are unavailable. The test does not save a chat.
 
 ### Personalize and export
@@ -71,7 +71,7 @@ To keep different settings for each pack, adjust Context, KV cache, RAM guard an
 - Choose a light or dark theme and a custom accent in Settings. On Windows, enable the tray icon before turning on minimize to tray. Closing the window quits Studio. Startup at sign-in is optional.
 - Export shared settings to JSON and import them while the server is stopped. This excludes credentials, authentication mode, system prompts, chats, model paths, per-file profiles and Windows startup options.
 - Open a conversation and select **Export** for a Markdown transcript. Images and separate reasoning fields are omitted. Review the text before sharing.
-- Studio checks GitHub for a newer published release when the Windows app starts and every 24 hours while running. Disable automatic checks in Settings. No update is installed automatically. Private repositories may return a 404 for anonymous checks.
+- Auto-update checks against upstream `ProteusFR/Basalt-Studio` are disabled in this fork so it will not prompt you to overwrite your Basalt-Ada build.
 
 ## Using the local API
 
@@ -94,11 +94,20 @@ Copy the base URL and key in Monitor. Send the key as a bearer token in the Auth
 
 - If the compatibility check is inconclusive, update the NVIDIA driver and run **Settings → Run diagnostics**. An unavailable port can be changed under Settings while the server is stopped. Use **Repair installation** to re-fetch missing engine files.
 - If a load fails, check **Monitor → Engine log**. Stop the model, reduce context, disable vision or select a smaller compatible pack. Optional KV formats, vision and multiple GPUs depend on the exact model. For multiple GPUs enter comma-separated NVIDIA device numbers, primary first.
-- See the [Basalt model guides](https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/index.md) and [platform documentation](https://github.com/jesdga95/basalt/blob/v0.10.0/docs/platforms.md).
+- See the [Basalt-Ada model guides](https://github.com/KurrynDev13/Basalt-Ada/blob/v0.10.0-ada.2/docs/models/index.md) and [platform documentation](https://github.com/KurrynDev13/Basalt-Ada/blob/v0.10.0-ada.2/docs/platforms.md).
 
 ## Build and verification
 
-Use Node.js 24.12 or newer and npm. From this source directory run `npm ci`, `npm test` and `npm run package`. The packaging script uses curl and downloads checksum-pinned Electron and NSIS archives. The tested build host is Linux x64. Output goes in release/. This app does not depend on either upstream git checkout to build.
+Use Node.js 24.12 or newer and npm. From this source directory run `npm ci`, `npm test` and `npm run package` (on Windows PowerShell, use `npm.cmd` if script execution policy blocks `npm.ps1`). To also produce the portable ZIP after packaging, run `node tools/portable.mjs`. The packaging script uses curl and downloads checksum-pinned Electron and NSIS archives. Output goes in `release/`. This app does not depend on either upstream git checkout to build.
+
+When a new **Basalt-Ada** release is published, update the pinned version, archive URL, byte size, and SHA-256 digest in `desktop/runtime.cjs` and repackage.
+
+To sync UI updates from upstream:
+
+```powershell
+git fetch upstream
+git merge upstream/main
+```
 
 For the scripted user interface tests run `npm run test:ui` with CHROMIUM set to the Chromium executable. Tests use controlled device and response data. To check the actual desktop bridge, first run `npm run build` then `ELECTRON=/path/to/electron node tests/electron.mjs` on Linux. For optional integration tests set BASALT_TEST_ROOT to an unpacked Linux x64 Basalt 0.10.0 release with its uv environment, and BASALT_ARCHIVES to a folder containing the three original Windows archives named Basalt.zip, cuBLAS.zip and uv.zip. The service test runs the upstream scripted engine without weights. With those variables unset the two integration tests are skipped.
 
@@ -114,6 +123,8 @@ For the scripted user interface tests run `npm run test:ui` with CHROMIUM set to
 Basalt Studio is licensed under the [MIT License](LICENSE). Third-party components retain their own licenses.
 
 - [Strata](https://github.com/Niko1221/Strata) by Niko1221 and contributors provides the original interface components. [MIT license](licenses/Strata.txt)
-- [Basalt](https://github.com/jesdga95/basalt) by Jesús Gulfo provides the inference engine. [MIT license](licenses/Basalt.txt)
+- [Basalt Studio](https://github.com/ProteusFR/Basalt-Studio) by ProteusFR provides the desktop app. [MIT license](LICENSE)
+- [Basalt-Ada](https://github.com/KurrynDev13/Basalt-Ada) by KurrynDev13 and contributors provides the Ada Lovelace (`sm_89`) inference engine fork.
+- [Basalt](https://github.com/jesdga95/basalt) by Jesús Gulfo provides the original inference engine. [MIT license](licenses/Basalt.txt)
 
 See the [version and attribution notices](licenses/NOTICE.txt) and [dependency licenses](licenses/Dependencies.txt). Each model has its own terms.
