@@ -19,9 +19,9 @@ try {
   });
   await page.addInitScript((packs) => {
     const state = {
-      version: "0.10.0",
-      versions: ["0.10.0", "0.9.0"],
-      installedVersions: ["0.10.0"],
+      version: "0.10.0-ada.2",
+      versions: ["0.10.0-ada.2", "0.9.0-ada.2"],
+      installedVersions: ["0.10.0-ada.2"],
       ready: false,
       library: { dir: "C:\\Users\\Test\\Basalt Models", items: [] },
       engine: { phase: "idle" },
@@ -63,10 +63,10 @@ try {
           case "setup":
             state.device.gpus = [
               {
-                name: "NVIDIA GeForce RTX 5090",
+                name: "NVIDIA GeForce RTX 4080",
                 index: 0,
-                arch: "12.0",
-                vram: 32607,
+                arch: "8.9",
+                vram: 16376,
                 driver: "591.44",
                 supported: true,
                 load: 12,
@@ -219,9 +219,9 @@ try {
       "#2463d7",
   );
   await click("Reset accent");
-  await page.getByLabel("Engine version").selectOption("0.9.0");
+  await page.getByLabel("Engine version").selectOption("0.9.0-ada.2");
   await button("Install and switch").waitFor();
-  await page.getByLabel("Engine version").selectOption("0.10.0");
+  await page.getByLabel("Engine version").selectOption("0.10.0-ada.2");
   await click("Models");
   await click("Check fit");
   await click("Estimate RAM and VRAM");

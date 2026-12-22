@@ -71,7 +71,7 @@ export function ModelPlan({ model, s, run, prefs, setPrefs, active, notice }) {
                   : "GPU " + prefs.gpu.split(",")[i] + " unavailable"}
                 {!g?.supported && (
                   <p role="alert">
-                    Check GPU selection. Requires compute capability 12.0 and
+                    Check GPU selection. Requires compute capability 8.9 and
                     driver 580 or newer.
                   </p>
                 )}

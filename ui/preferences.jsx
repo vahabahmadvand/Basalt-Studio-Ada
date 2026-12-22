@@ -101,7 +101,8 @@ export function Preferences({ prefs, setPrefs, s, run, notice, disabled }) {
           (autoUpdates) => setPrefs({ autoUpdates }),
         )}
         <div className="small">
-          Only checks published releases. Updates are installed manually.
+          Auto-update checks against upstream Basalt-Studio are disabled for
+          this Basalt-Ada build.
         </div>
         <div className="row wrap">
           <Btn

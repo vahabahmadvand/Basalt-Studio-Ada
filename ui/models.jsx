@@ -793,8 +793,8 @@ export function Models({
               !s.device.gpus.some((g) => g.supported) &&
               !s.checks?.ok && (
                 <div className="warning">
-                  No compatible GPU was detected. Basalt needs an NVIDIA
-                  Blackwell GPU with compute capability 12.0 and driver 580 or
+                  No compatible GPU was detected. Basalt-Ada needs an NVIDIA
+                  Ada Lovelace GPU with compute capability 8.9 and driver 580 or
                   newer.
                 </div>
               )}

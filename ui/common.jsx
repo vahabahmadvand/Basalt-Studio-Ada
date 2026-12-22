@@ -210,7 +210,7 @@ export function Hardware({ s, run }) {
                 ]
                   .filter(Boolean)
                   .join(" · ")
-              : "Requires NVIDIA Blackwell (compute 12.0) and driver 580 or newer."}
+              : "Requires NVIDIA Ada Lovelace (compute 8.9) and driver 580 or newer."}
           </div>
         </div>
         <IconBtn

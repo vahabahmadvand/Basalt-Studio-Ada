@@ -6,19 +6,19 @@ const { promisify } = require("node:util");
 const execute = promisify(execFile);
 const { download, extract, space } = require("./download.cjs");
 
-const version = "0.10.0";
+const version = "0.10.0-ada.2";
 const folder = "basalt-v" + version + "-windows-x64";
 const dependencies = [
   {
     file: "Basalt.zip",
     url:
-      "https://github.com/jesdga95/basalt/releases/download/v" +
+      "https://github.com/KurrynDev13/Basalt-Ada/releases/download/v" +
       version +
       "/" +
       folder +
       ".zip",
-    bytes: 98286673,
-    sha256: "4b73a23ae413702caa71bf60c27fcbc089a5cdb1756b135b4dc9d1ab848a19b6",
+    bytes: 86033612,
+    sha256: "2c52643eea22e4e04b65faaf9644ee752a1021f20075476f181602f05150c617",
   },
   {
     file: "cuBLAS.zip",
@@ -93,23 +93,23 @@ function terminate(child) {
   child.kill();
 }
 
-const versions = [version, "0.9.0"];
+const versions = [version, "0.9.0-ada.2"];
 function releaseFor(selected) {
   if (!versions.includes(selected)) throw Error("Unknown Basalt version.");
   if (selected === version) return { folder, dependencies, selectors };
-  const name = "basalt-v0.9.0-windows-x64";
+  const name = "basalt-v0.9.0-ada.2-windows-x64";
   return {
     folder: name,
     dependencies: [
       {
         file: "Basalt.zip",
         url:
-          "https://github.com/jesdga95/basalt/releases/download/v0.9.0/" +
+          "https://github.com/KurrynDev13/Basalt-Ada/releases/download/v0.9.0-ada.2/" +
           name +
           ".zip",
-        bytes: 96839802,
+        bytes: 84532705,
         sha256:
-          "7fef245fec8d8a5e75df2b5723fc55007305eed248485e1001aec667b23b5685",
+          "404db3d8a0d7e1bc7d3750d4e969d852f85628c2e4aee3064030cbb16f366ebb",
       },
       ...dependencies.slice(1),
     ],
@@ -119,7 +119,7 @@ function releaseFor(selected) {
     ],
   };
 }
-async function install(root, signal, report, version = "0.10.0") {
+async function install(root, signal, report, version = "0.10.0-ada.2") {
   const { dependencies, selectors } = releaseFor(version);
   await fs.promises.mkdir(root, { recursive: true });
   const cache = path.join(root, "downloads");
@@ -227,7 +227,7 @@ async function hardware() {
           used: +used,
           load: +load,
           temp: +temp,
-          supported: Number(arch) === 12 && parseInt(driver) >= 580,
+          supported: Number(arch) === 8.9 && parseInt(driver) >= 580,
         };
       });
   } catch {}
