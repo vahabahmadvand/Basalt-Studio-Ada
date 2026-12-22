@@ -4,7 +4,7 @@
 
 **Basalt Studio Ada** is a fork of [ProteusFR/Basalt-Studio](https://github.com/ProteusFR/Basalt-Studio) configured to use [KurrynDev13/Basalt-Ada](https://github.com/KurrynDev13/Basalt-Ada) so you can run local models on **NVIDIA Ada Lovelace (RTX 40-series)** GPUs on Windows without using the command line.
 
-**[Fork releases](https://github.com/vahabahmadvand/Basalt-Studio-Ada/releases)** · [Installation guide](#install) · [Build and verification](#build-and-verification) · [Changelog](CHANGELOG.md)
+**[Download for Windows · Installer, portable ZIP and checksums](https://github.com/vahabahmadvand/Basalt-Studio-Ada/releases/latest)** · [Installation guide](#install) · [Build and verification](#build-and-verification) · [Changelog](CHANGELOG.md)
 
 ## Before you download
 
@@ -71,7 +71,7 @@ To keep different settings for each pack, adjust Context, KV cache, RAM guard an
 - Choose a light or dark theme and a custom accent in Settings. On Windows, enable the tray icon before turning on minimize to tray. Closing the window quits Studio. Startup at sign-in is optional.
 - Export shared settings to JSON and import them while the server is stopped. This excludes credentials, authentication mode, system prompts, chats, model paths, per-file profiles and Windows startup options.
 - Open a conversation and select **Export** for a Markdown transcript. Images and separate reasoning fields are omitted. Review the text before sharing.
-- Auto-update checks against upstream `ProteusFR/Basalt-Studio` are disabled in this fork so it will not prompt you to overwrite your Basalt-Ada build.
+- Studio checks `vahabahmadvand/Basalt-Studio-Ada` on GitHub for a newer published release when the Windows app starts and every 24 hours while running. Disable automatic checks in Settings. No update is installed automatically.
 
 ## Using the local API
 

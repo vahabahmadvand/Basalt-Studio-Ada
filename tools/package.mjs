@@ -93,7 +93,7 @@ await createPackage("dist", target + "/resources/app.asar");
 fs.cpSync("licenses", target + "/licenses", { recursive: true });
 // The top-level LICENSE in the Electron distribution belongs to Electron.
 fs.copyFileSync("LICENSE", target + "/licenses/Basalt-Studio.txt");
-const docs = "https://github.com/ProteusFR/Basalt-Studio";
+const docs = "https://github.com/vahabahmadvand/Basalt-Studio-Ada";
 const guide = fs
   .readFileSync("README.md", "utf8")
   .replace(/\]\(#/g, "](" + docs + "#")

@@ -301,7 +301,20 @@ async function run(name, arg) {
       setupTray(arg.enabled, arg.minimize);
       return;
     case "updates": {
-      return { tag: app.getVersion(), newer: false, disabled: true };
+      const response = await fetch(
+        "https://api.github.com/repos/vahabahmadvand/Basalt-Studio-Ada/releases/latest",
+        {
+          signal: AbortSignal.timeout(9000),
+          redirect: "error",
+          headers: { "User-Agent": "Basalt-Studio-Ada" },
+        },
+      );
+      if (!response.ok)
+        throw Error(
+          "Update check unavailable (GitHub " + response.status + ").",
+        );
+      const { tag_name } = await response.json();
+      return { tag: tag_name, newer: newer(app.getVersion(), tag_name) };
     }
     case "exportSettings":
     case "exportChat": {
@@ -618,9 +631,9 @@ async function run(name, arg) {
     }
     case "docs": {
       const urls = {
-        releases: "https://github.com/ProteusFR/Basalt-Studio/releases/latest",
+        releases: "https://github.com/vahabahmadvand/Basalt-Studio-Ada/releases/latest",
         claude:
-          "https://github.com/ProteusFR/Basalt-Studio/blob/main/docs/claude-code.md",
+          "https://github.com/vahabahmadvand/Basalt-Studio-Ada/blob/main/docs/claude-code.md",
         basalt: "https://github.com/KurrynDev13/Basalt-Ada/tree/v" + version,
         strata: "https://github.com/Niko1221/Strata",
         driver: "https://www.nvidia.com/en-us/drivers/",
