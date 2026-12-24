@@ -6,20 +6,32 @@ const { promisify } = require("node:util");
 const execute = promisify(execFile);
 const { download, extract, space } = require("./download.cjs");
 
-const version = "0.10.0-ada.2";
-const folder = "basalt-v" + version + "-windows-x64";
-const dependencies = [
+// Engine builds come from this repository, including newer ones found later.
+const repo = "KurrynDev13/Basalt-Ada";
+// The first entry is recommended and used for new installations.
+const pinned = [
   {
-    file: "Basalt.zip",
-    url:
-      "https://github.com/KurrynDev13/Basalt-Ada/releases/download/v" +
-      version +
-      "/" +
-      folder +
-      ".zip",
+    version: "0.11.0-ada.1",
+    bytes: 89519381,
+    sha256: "a65e1a27fe9258b7e4cdb6b99c969487673cbaf5ae8c116a4cd4c625dcdd8ffb",
+  },
+  {
+    version: "0.10.0-ada.2",
     bytes: 86033612,
     sha256: "2c52643eea22e4e04b65faaf9644ee752a1021f20075476f181602f05150c617",
   },
+  {
+    version: "0.9.0-ada.2",
+    bytes: 84532705,
+    sha256: "404db3d8a0d7e1bc7d3750d4e969d852f85628c2e4aee3064030cbb16f366ebb",
+  },
+];
+const version = pinned[0].version;
+const versions = pinned.map((release) => release.version);
+const folderFor = (v) => "basalt-v" + v + "-windows-x64";
+const folder = folderFor(version);
+// Every engine version uses the same cuBLAS and uv builds.
+const shared = [
   {
     file: "cuBLAS.zip",
     url: "https://developer.download.nvidia.com/compute/cuda/redist/libcublas/windows-x86_64/libcublas-windows-x86_64-13.1.0.3-archive.zip",
@@ -33,8 +45,7 @@ const dependencies = [
     sha256: "bf2aa77b0798ddc74520593c4a89f37deca603761eec08a792587a934f42ecb3",
   },
 ];
-const selectors = [
-  (s) => (s.startsWith(folder + "/") ? s.slice(folder.length + 1) : null),
+const sharedSelectors = [
   (s) =>
     s.endsWith("/LICENSE")
       ? "cuBLAS-LICENSE.txt"
@@ -93,34 +104,42 @@ function terminate(child) {
   child.kill();
 }
 
-const versions = [version, "0.9.0-ada.2"];
+// Newer releases found on GitHub. See engine-updates.cjs.
+let found = [];
+function setFound(releases) {
+  found = releases;
+}
 function releaseFor(selected) {
-  if (!versions.includes(selected)) throw Error("Unknown Basalt version.");
-  if (selected === version) return { folder, dependencies, selectors };
-  const name = "basalt-v0.9.0-ada.2-windows-x64";
+  const release = [...pinned, ...found].find((r) => r.version === selected);
+  if (!release) throw Error("Unknown Basalt version.");
+  const name = folderFor(selected);
   return {
     folder: name,
     dependencies: [
       {
         file: "Basalt.zip",
         url:
-          "https://github.com/KurrynDev13/Basalt-Ada/releases/download/v0.9.0-ada.2/" +
+          "https://github.com/" +
+          repo +
+          "/releases/download/v" +
+          selected +
+          "/" +
           name +
           ".zip",
-        bytes: 84532705,
-        sha256:
-          "404db3d8a0d7e1bc7d3750d4e969d852f85628c2e4aee3064030cbb16f366ebb",
+        bytes: release.bytes,
+        sha256: release.sha256,
       },
-      ...dependencies.slice(1),
+      ...shared,
     ],
     selectors: [
       (s) => (s.startsWith(name + "/") ? s.slice(name.length + 1) : null),
-      ...selectors.slice(1),
+      ...sharedSelectors,
     ],
   };
 }
-async function install(root, signal, report, version = "0.10.0-ada.2") {
-  const { dependencies, selectors } = releaseFor(version);
+const { dependencies, selectors } = releaseFor(version);
+async function install(root, signal, report, selected = version) {
+  const { dependencies, selectors } = releaseFor(selected);
   await fs.promises.mkdir(root, { recursive: true });
   const cache = path.join(root, "downloads");
   if ((await space(root)) < 2 * 2 ** 30)
@@ -165,7 +184,7 @@ async function install(root, signal, report, version = "0.10.0-ada.2") {
   }
   signal.throwIfAborted();
   report("Finishing setup");
-  await fs.promises.writeFile(path.join(root, "installed.txt"), version);
+  await fs.promises.writeFile(path.join(root, "installed.txt"), selected);
   if (!installed(root))
     throw new Error(
       "Runtime files are missing. Check your security software and run setup again.",
@@ -234,7 +253,10 @@ async function hardware() {
   return { gpus, total: os.totalmem(), free: os.freemem(), time: Date.now() };
 }
 module.exports = {
+  repo,
   versions,
+  folderFor,
+  setFound,
   releaseFor,
   version,
   folder,

@@ -6,7 +6,7 @@ const { spawn } = require("node:child_process");
 const { randomBytes } = require("node:crypto");
 const { bin, childOptions, terminate } = require("./runtime.cjs");
 
-const { apiDefaults, aliases, autoContext } = require("./api.cjs");
+const { apiDefaults, aliases, prepare } = require("./api.cjs");
 
 const { serverStatus, chatTarget } = require("./status.cjs");
 
@@ -141,6 +141,20 @@ function available(port) {
     test.listen(port, "127.0.0.1", () => test.close(ok));
   });
 }
+// Basalt's own wording names command-line flags that Studio does not show.
+function explain(message) {
+  if (/exceeds the context window/.test(message))
+    return (
+      "This chat no longer fits in the model's context. Start a new chat, or choose a larger Context in Models and load the model again. (" +
+      message +
+      ")"
+    );
+  return /RAM (low|critical)/.test(message)
+    ? "Windows is low on memory, so Basalt stopped this reply. Close other apps and try again. If it keeps happening, stop the model and load it again. For Mistral 5 Nano, you can also try the experimental memory setting in Settings. (" +
+        message +
+        ")"
+    : message;
+}
 // Basalt attaches decode timings to the finish chunk, before the usage-only chunk.
 async function stream(response, emit) {
   let tokensPerSecond = null;
@@ -153,7 +167,7 @@ async function stream(response, emit) {
       message = body.error?.message || body.message || body.detail || text;
     } catch {}
     throw new Error(
-      String(message).slice(0, 1000) ||
+      explain(String(message).slice(0, 1000)) ||
         "Basalt returned HTTP " + response.status,
     );
   }
@@ -170,7 +184,8 @@ async function stream(response, emit) {
       const value = line.slice(5).trim();
       if (value === "[DONE]") return { usage, reason, tokensPerSecond };
       const data = JSON.parse(value);
-      if (data.error) throw new Error(data.error.message || data.error);
+      if (data.error)
+        throw new Error(explain(String(data.error.message || data.error)));
       const choice = data.choices?.[0];
       if (choice?.delta)
         emit({
@@ -274,17 +289,17 @@ class Engine {
           this.state.models.find((m) => m.id === resume.chatId)?.file ?? null;
       }
       this.onChange();
-      if (cfg.models.some((m) => !m["max-context"])) {
-        for (const model of cfg.models) {
-          if (model["max-context"]) continue;
-          controller.signal.throwIfAborted();
-          model["max-context"] = await autoContext(
-            this.root,
-            model,
-            controller.signal,
-            (line) => this.log(line),
-          );
-        }
+      for (const model of cfg.models) {
+        const spareRam = prefs.spareRam === true;
+        if (model["max-context"] && !spareRam) continue;
+        controller.signal.throwIfAborted();
+        await prepare(
+          this.root,
+          model,
+          spareRam ? inspect(model.model).bytes : null,
+          controller.signal,
+          (line) => this.log(line),
+        );
       }
       await available(prefs.port);
       if (this.generation !== generation) return;
