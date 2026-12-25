@@ -35,6 +35,8 @@ const defaults = {
   gpu: "0",
   vision: false,
   ramGuard: 2048,
+  vramReserve: null,
+  spec: null,
   maxTokens: 16384,
   prompt: "",
   temperature: null,

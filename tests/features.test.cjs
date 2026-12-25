@@ -62,12 +62,21 @@ test("portable preferences omit secrets and reject malformed fields", () => {
     assert.ok(!(k in p));
   for (const patch of [
     { ramGuard: -1 },
+    { vramReserve: -1 },
+    { spec: -1 },
+    { spec: 129 },
     { accent: "oops" },
     { idleMinutes: -2 },
     { gpu: "xx" },
   ])
     assert.throws(() => portable({ ...input, ...patch }));
   assert.deepEqual(portable(p), p);
+  const custom = config("A", { ...prefs, vramReserve: 256, spec: 16 });
+  assert.equal(custom.models[0]["vram-reserve-mib"], 256);
+  assert.equal(custom.models[0].spec, 16);
+  const omitted = config("A", { ...prefs, vramReserve: null, spec: null });
+  assert.equal("vram-reserve-mib" in omitted.models[0], false);
+  assert.equal("spec" in omitted.models[0], false);
   assert.equal(
     transcript({
       title: "Test",

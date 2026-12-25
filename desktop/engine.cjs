@@ -89,6 +89,15 @@ function config(file, prefs, additional = []) {
       "RAM guard (MiB)",
     ),
   };
+  if (prefs.vramReserve != null)
+    model["vram-reserve-mib"] = validInt(
+      prefs.vramReserve,
+      0,
+      1048576,
+      "VRAM reserve (MiB)",
+    );
+  if (prefs.spec != null)
+    model.spec = validInt(prefs.spec, 0, 128, "Speculative decoding (spec)");
   if (
     !["auto", "int8", "fp16", "fp8", "nvfp4", "f32", "k8v4", "k8v5"].includes(
       kv,
@@ -112,6 +121,8 @@ function config(file, prefs, additional = []) {
       context: p.context,
       kv: p.kv,
       ramGuard: p.ramGuard,
+      vramReserve: p.vramReserve,
+      spec: p.spec,
       apiDefaults: p.apiDefaults,
       vision: false,
     }).models[0];
@@ -250,7 +261,14 @@ class Engine {
       file,
       port: prefs.port,
       auth,
-      applied: { context, kv, vision, ramGuard: prefs.ramGuard ?? 2048 },
+      applied: {
+        context,
+        kv,
+        vision,
+        ramGuard: prefs.ramGuard ?? 2048,
+        vramReserve: prefs.vramReserve ?? null,
+        spec: prefs.spec ?? null,
+      },
       refreshing: !!resume,
     };
     this.onChange();
@@ -400,7 +418,7 @@ class Engine {
       if (this.polling === token) this.polling = null;
     }
   }
-  async refreshApi({ context, kv, vision, ramGuard }) {
+  async refreshApi({ context, kv, vision, ramGuard, vramReserve, spec }) {
     if (this.refreshOp || !this.child || !this.state.online || this.starting)
       throw Error("Wait for the API to be ready.");
     if (this.request) throw Error("Wait for the current reply to finish.");
@@ -411,6 +429,9 @@ class Engine {
       kv,
       vision,
       ramGuard: ramGuard ?? launch.prefs.ramGuard,
+      vramReserve:
+        vramReserve !== undefined ? vramReserve : launch.prefs.vramReserve,
+      spec: spec !== undefined ? spec : launch.prefs.spec,
     };
     if (typeof vision !== "boolean") throw Error("Invalid Vision setting.");
     // Refuse bad options and missing files before changing the running server.

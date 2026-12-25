@@ -888,6 +888,8 @@ test(
         kv: "int8",
         vision: false,
         ramGuard: 1024,
+        vramReserve: 256,
+        spec: 16,
       };
       assert.equal(await engine.refreshApi(settings), true);
       assert.equal(engine.url, url);

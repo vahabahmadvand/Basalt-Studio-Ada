@@ -13,8 +13,16 @@ export function ModelPlan({ model, s, run, prefs, setPrefs, active, notice }) {
   const [error, setError] = useState("");
   function save(enabled) {
     const profiles = { ...prefs.profiles };
-    const { context, kv, ramGuard, apiDefaults } = prefs;
-    if (enabled) profiles[model.file] = { context, kv, ramGuard, apiDefaults };
+    const { context, kv, ramGuard, vramReserve, spec, apiDefaults } = prefs;
+    if (enabled)
+      profiles[model.file] = {
+        context,
+        kv,
+        ramGuard,
+        vramReserve: vramReserve ?? null,
+        spec: spec ?? null,
+        apiDefaults,
+      };
     else delete profiles[model.file];
     setPrefs({ profiles });
     setResult(null);
@@ -56,6 +64,10 @@ export function ModelPlan({ model, s, run, prefs, setPrefs, active, notice }) {
                 ? "Auto context"
                 : selected.context + " tokens"}{" "}
               · KV {selected.kv} · {selected.ramGuard ?? 2048} MiB RAM guard
+              {selected.vramReserve != null
+                ? " · " + selected.vramReserve + " MiB VRAM reserve"
+                : ""}
+              {selected.spec != null ? " · spec " + selected.spec : ""}
             </div>
             {devices.map((g, i) => (
               <div key={i}>

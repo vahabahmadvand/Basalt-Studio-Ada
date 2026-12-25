@@ -11,6 +11,11 @@ const repo = "KurrynDev13/Basalt-Ada";
 // The first entry is recommended and used for new installations.
 const pinned = [
   {
+    version: "0.11.0-ada.2",
+    bytes: 89863803,
+    sha256: "428af5e95dbfef17cc23cf3fc4f70cdb4361b27a0e14a4a7e08341531941a672",
+  },
+  {
     version: "0.11.0-ada.1",
     bytes: 89519381,
     sha256: "a65e1a27fe9258b7e4cdb6b99c969487673cbaf5ae8c116a4cd4c625dcdd8ffb",

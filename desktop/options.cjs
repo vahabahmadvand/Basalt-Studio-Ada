@@ -5,6 +5,8 @@ function portable(p) {
     context,
     kv,
     ramGuard,
+    vramReserve = null,
+    spec = null,
     vision,
     gpu,
     port,
@@ -22,6 +24,8 @@ function portable(p) {
     typeof vision !== "boolean" ||
     typeof gpu !== "string" ||
     !Number.isInteger(ramGuard) ||
+    !(vramReserve === null || Number.isInteger(vramReserve)) ||
+    !(spec === null || Number.isInteger(spec)) ||
     !Number.isInteger(maxTokens) ||
     maxTokens < 1 ||
     maxTokens > 1048576 ||
@@ -45,6 +49,8 @@ function portable(p) {
     context,
     kv,
     ramGuard,
+    vramReserve,
+    spec,
     vision,
     gpu,
     port,
@@ -54,6 +60,8 @@ function portable(p) {
     context,
     kv,
     ramGuard,
+    vramReserve,
+    spec,
     vision,
     gpu,
     port,

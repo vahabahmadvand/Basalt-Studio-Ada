@@ -93,6 +93,9 @@ async function planner(root, model, signal) {
   if (model.vision) args.push("--vision");
   if (model["ram-reserve-mib"] != null)
     args.push("--ram-reserve-mib", String(model["ram-reserve-mib"]));
+  if (model["vram-reserve-mib"] != null)
+    args.push("--vram-reserve-mib", String(model["vram-reserve-mib"]));
+  if (model.spec != null) args.push("--spec", String(model.spec));
   if (model["max-context"])
     args.push("--max-context", String(model["max-context"]));
   const { stdout } = await execute(bin(root), args, {

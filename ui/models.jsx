@@ -207,6 +207,8 @@ export function Models({
   const { applied, refreshing } = s.engine;
   const { context, kv, vision } = prefs;
   const ramGuard = prefs.ramGuard ?? 2048;
+  const vramReserve = prefs.vramReserve ?? null;
+  const spec = prefs.spec ?? null;
   const [hideGuardHelp, setHideGuardHelp] = useState(false);
   const dirty =
     active &&
@@ -214,7 +216,9 @@ export function Models({
     (applied.context !== context ||
       applied.kv !== kv ||
       applied.vision !== vision ||
-      applied.ramGuard !== ramGuard);
+      applied.ramGuard !== ramGuard ||
+      (applied.vramReserve ?? null) !== vramReserve ||
+      (applied.spec ?? null) !== spec);
   const apiBusy = streaming || s.engine.busy;
   const canRefresh =
     active &&
@@ -225,7 +229,16 @@ export function Models({
     ["ready", "standby"].includes(s.engine.phase);
   async function refreshApi() {
     notice("");
-    if (await run("refreshApi", { context, kv, vision, ramGuard }))
+    if (
+      await run("refreshApi", {
+        context,
+        kv,
+        vision,
+        ramGuard,
+        vramReserve,
+        spec,
+      })
+    )
       notice("API refreshed");
   }
   const apiFiles = s.library.items.filter((m) =>
@@ -515,6 +528,41 @@ export function Models({
                 you or stop a request. Lower values leave less room for Windows.
                 The default is 2048 MiB. Set 0 to disable the guard.
               </span>
+            </label>
+            <label title="VRAM to leave free on the GPU (MiB). Leave empty for Basalt's default.">
+              VRAM reserve{" "}
+              <input
+                className="st-input ramGuard"
+                aria-label="VRAM reserve (MiB)"
+                inputMode="numeric"
+                placeholder="auto"
+                disabled={!!refreshing}
+                value={prefs.vramReserve ?? ""}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (/^[0-9]*$/.test(value) && Number(value) <= 1048576)
+                    setPrefs({
+                      vramReserve: value === "" ? null : Number(value),
+                    });
+                }}
+              />
+              MiB
+            </label>
+            <label title="Speculative decoding / DFlash block size (e.g. 16 to enable, 0 to disable). Leave empty for Basalt's default.">
+              Spec{" "}
+              <input
+                className="st-input ramGuard"
+                aria-label="Speculative decoding (spec)"
+                inputMode="numeric"
+                placeholder="auto"
+                disabled={!!refreshing}
+                value={prefs.spec ?? ""}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (/^[0-9]*$/.test(value) && Number(value) <= 128)
+                    setPrefs({ spec: value === "" ? null : Number(value) });
+                }}
+              />
             </label>
             <label>
               <input
